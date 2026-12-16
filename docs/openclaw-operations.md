@@ -50,6 +50,17 @@ What happened on 2026-11-18 (2026.10.3 → 2026.11.5): the release retired `agen
 5. **Treat log markers as unstable** — the `openclaw-save-known-good` gate is compatibility-tuned for current OpenClaw logs. Re-verify it after upgrades instead of assuming old journal markers still exist.
 6. **Verify the default-on LLM features are still off** — `openclaw health` shows `Heartbeat interval: disabled`, dreaming disabled, skills workshop `autonomous.mode=off`. See [`openclaw-costs.md`](openclaw-costs.md).
 
+## Control UI (web app) — not in use
+
+Checked 2026-12-16 on 2026.12.13, decided to skip for now. The gateway already serves the Control UI on `127.0.0.1:18789` (`gateway.bind: loopback`, token auth). It runs in the same process with assets read from `dist/control-ui`, so it costs almost no memory until a browser tab is open. An open tab polls `health` about once a second, and with `gateway.controlUi.sessionObserver` on (the default) it has each agent's utility model write live session digests. **Set `gateway.controlUi.sessionObserver false` before using the UI.**
+
+Ways to reach it, none set up:
+- **SSM port forward (fits the current rules):** no change to the instance or security group. Needs the local `session-manager-plugin`. Run `aws ssm start-session --region eu-north-1 --target <instance-id> --document-name AWS-StartPortForwardingSession --parameters '{"portNumber":["18789"],"localPortNumber":["18789"]}'`, open `http://localhost:18789` and paste the token from `openclaw gateway auth-token --show`. If the browser says `pairing required`, run `openclaw devices list` and `openclaw devices approve <id>` on the host.
+- **Tailscale Serve (OpenClaw's recommended route):** `gateway.tailscale.mode: serve` gives tailnet-only HTTPS and works from a phone. Tailscale only makes outbound connections, so the security group still has zero ingress rules. It does add a second way in beside SSM to something that drives a root agent, so it's a deliberate relaxation of the SSM-only rule. It also needs `tailscaled`, an auth key in Parameter Store and a bootstrap change. Don't enable Tailscale SSH.
+- Never change `gateway.bind` away from `loopback` and never open 18789 in the security group.
+
+Docs: https://docs.openclaw.ai/web/control-ui, https://docs.openclaw.ai/gateway/remote, https://docs.openclaw.ai/web/control-ui/connect-and-pair
+
 ## Secrets
 
 All secrets live in SSM Parameter Store under `/openclaw/*` (SecureString). Nothing secret may be in `openclaw.json`: the file is copied to `openclaw.known-good.json` and, redacted, into the memory repo by the nightly `memory-backup.sh`. Until 2026-11-18 the Slack tokens were in it and reached the memory repo's git history (private repo), so both were rotated (see below).
