@@ -19,6 +19,15 @@ Clean run of the wrapper from 2026.11.12. Changes to watch for:
 - The skill-workshop switch moved to `plugins.entries.skill-workshop.config.autonomous.mode`. `doctor --fix` migrated it; bootstrap now sets the new path.
 - `doctor --fix` dropped `agents.defaults.compaction.mode: "safeguard"` (the result is `compaction: {}`).
 - With no Slack activity markers in the logs, `openclaw-save-known-good` promotes the config after about 7 minutes of stable uptime instead.
+- Disabled `promptCacheKeepWarm` (see `openclaw-costs.md`) and seven unused bundled plugins. Removed three disabled automations (old news brief `91737c31`, "Daily summary reminder", "audiobook-recommender"); their JSON is in `/root/backup-2026-12-16/` on the instance.
+
+## Memory
+
+The instance has 1.8 GiB RAM plus a 2 GiB swapfile. The gateway uses about 1 GB RSS after startup (steady from 2026.11 through 2026.12.13), peaks around 1.5 GB, and pushes a few hundred MiB into swap. OpenClaw sizes its worker budget at 40% of host RAM (735 MiB) and logs that its mandatory workers alone exceed it, so it admits no worker growth. Heavy CLI commands run by the agent (e.g. `openclaw status`) can be stopped for lack of memory. Swap stalls show up as `[event-loop] main-thread stall` with `wchan` `folio…`. Disabling seven unused plugins (21 → 14 loaded) made no measurable difference. If this becomes a problem, the fix is a t4g.medium (4 GiB).
+
+## Exec isolation
+
+The unit sets `Delegate=yes`, `DelegateSubgroup=gateway`, `OOMPolicy=continue` and `KillMode=mixed`, which match OpenClaw's own systemd template. With delegation, the gateway runs agent exec commands in `/sys/fs/cgroup/system.slice/openclaw-gateway.service/agent-exec` with CPU, IO and `memory.high` limits; the startup log says `Agent exec IO isolation active`. Without delegation it logs `Agent exec isolation unavailable` and uses a sampled memory guard instead. On the current instance these settings live in the drop-in `/etc/systemd/system/openclaw-gateway.service.d/exec-isolation.conf` (added 2026-12-16); a fresh bootstrap puts them in the unit.
 
 ### Recovering from a failed upgrade
 

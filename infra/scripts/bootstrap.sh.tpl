@@ -256,6 +256,18 @@ openclaw config set plugins.entries.memory-core.config.dreaming.enabled false
 # 2026.12.13 moved the switch from skills.workshop.autonomous.mode to the
 # plugin entry; the old path is unknown and would abort bootstrap under set -e.
 openclaw config set plugins.entries.skill-workshop.config.autonomous.mode off
+#
+# Prompt-cache keep-warm (on unless explicitly false): after a conversation it
+# pings the model to keep the prompt cache alive, up to ~9 pings / 12 h per
+# series. Mostly wasted on a Slack DM agent where replies come hours apart.
+openclaw config set agents.defaults.promptCacheKeepWarm false
+
+# ── Bundled plugins this host can't use ───────────────────────────────────────
+# Headless, Slack-only, Anthropic/OpenRouter models. Less surface (cua-computer
+# is computer use). Measured 2026-12-16: no meaningful memory saving.
+for p in llama-cpp ollama cua-computer talk-voice xai geolocation canvas; do
+  openclaw config set "plugins.entries.$p.enabled" false
+done
 
 # ── Model allowlist ───────────────────────────────────────────────────────────
 # Set agents.defaults.models to restrict which models can be used and provide
@@ -690,6 +702,15 @@ RestartSec=10
 EnvironmentFile=-/etc/openclaw/env
 StandardOutput=journal
 StandardError=journal
+# From OpenClaw's own systemd policy (dist/systemd-service-files-*.mjs).
+# Delegate + DelegateSubgroup let the gateway put agent exec commands in their
+# own cgroup (agent-exec, IO/CPU-limited, memory.high-throttled) instead of a
+# sampled memory guard that kills them. OOMPolicy=continue: a kernel OOM kill
+# of a child must not stop the whole gateway (the default is OOMPolicy=stop).
+Delegate=yes
+DelegateSubgroup=gateway
+OOMPolicy=continue
+KillMode=mixed
 
 [Install]
 WantedBy=multi-user.target

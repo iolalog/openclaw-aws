@@ -71,14 +71,10 @@ Both arrived default-on with OpenClaw 2.0 ("the largest update"), auto-creating 
 
 ---
 
-### Not yet evaluated (new in 2026.12.13)
+### Evaluated 2026-12-16 (new in 2026.12.13)
 
-Keys that might cause background inference. Both are unset on the instance, and nothing matching appeared in the gateway logs on 2026-12-16:
-
-- `agents.defaults.promptCacheKeepWarm` (boolean). The name suggests periodic requests to keep the prompt cache warm.
-- `agents.defaults.systemAgent`. Its description mentions "ambient OpenClaw system-agent and Custodian inference".
-
-Check the Anthropic usage dashboard for new periodic entries, and set these explicitly if they turn out to be on by default.
+- **`agents.defaults.promptCacheKeepWarm` — DISABLED** (set to `false` on the instance and in bootstrap). The feature is on unless the key is explicitly `false` (`dist/prompt-cache-keep-warm-*.mjs`). After a conversation it pings the model to keep the prompt cache alive. Pings per series are capped from model pricing at about half the cost of rewriting the cache (about 9 pings with Anthropic's 1-hour cache, 5 with the 5-minute cache, hard cap 24), and a series stops after 12 h. Cron, subagent and ACP sessions are excluded. No session had been pinged on this host yet. It was turned off anyway because replies in a Slack DM usually come hours apart, so the pings would mostly be wasted. Idle compaction (`compaction.idle`) depends on it.
+- **`agents.defaults.systemAgent` — no action.** It only selects which agent's model and credentials own "ambient system-agent and Custodian" inference. Custodian appears only in Control UI assets and never in 14 days of gateway logs.
 
 ---
 
