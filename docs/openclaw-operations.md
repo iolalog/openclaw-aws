@@ -11,6 +11,14 @@ Runbook notes for operating OpenClaw on the instance. Cost-related config (heart
 - **The prestart fail-safe can undo an in-progress fix.** `openclaw-prestart` reverts to `openclaw.known-good.json` after 3 consecutive failed starts. Mid-upgrade, a service crash-looping on a pending config/state migration burns through that budget fast and silently reverts your fix. Before running manual recovery steps (`doctor --fix`, manual config edits), reset the counter first: `echo 0 > /var/lib/openclaw/fail-count`. The counter cycles 1 → 2 → 3 → restore → 0, so a crash loop restores known-good every 4th start indefinitely (2026-11-18: 176 restores in 4 h). If known-good has the same problem as live — e.g. both contain a key a new release retired — the restores achieve nothing; fix the config instead, then refresh known-good.
 - **Run `doctor --fix` without `--non-interactive`/`--yes`.** Non-interactive mode deliberately leaves retired keys (e.g. `agents.defaults.heartbeat`) in place, so the config stays invalid. Over SSM, `openclaw doctor --fix </dev/null` completes the migration.
 - **Every `openclaw` command except doctor/status/health/logs refuses to run on an invalid config** — including `plugins install/update`. That is why the upgrade wrapper runs doctor straight after the npm install.
+- **Slack `/update` and `openclaw update` are not safe here yet.** OpenClaw suggests them, and `/update` requires `commands.ownerAllowFrom` to list your Slack user (deliberately unset). On this npm install, `openclaw update --dry-run` plans an in-place package refresh and then a restart, which is the live-gateway npm install that corrupted the package before. It also warns that our systemd unit is "outside the managed user-unit path". `openclaw update adopt-immutable` (sealed releases, switched over when ready) might make it safe; that hasn't been tested.
+
+### 2026.12.13 (upgraded 2026-12-16)
+
+Clean run of the wrapper from 2026.11.12. Changes to watch for:
+- The skill-workshop switch moved to `plugins.entries.skill-workshop.config.autonomous.mode`. `doctor --fix` migrated it; bootstrap now sets the new path.
+- `doctor --fix` dropped `agents.defaults.compaction.mode: "safeguard"` (the result is `compaction: {}`).
+- With no Slack activity markers in the logs, `openclaw-save-known-good` promotes the config after about 7 minutes of stable uptime instead.
 
 ### Recovering from a failed upgrade
 

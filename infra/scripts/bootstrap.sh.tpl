@@ -253,7 +253,9 @@ openclaw config set plugins.entries.memory-core.config.dreaming.enabled false
 # write. `openclaw automations disable` refuses to touch it (system-owned) —
 # it must be turned off via this config, not the cron/automations CLI.
 # (skills.workshop.approvalPolicy was removed in 2026.11.x and is now invalid.)
-openclaw config set skills.workshop.autonomous.mode off
+# 2026.12.13 moved the switch from skills.workshop.autonomous.mode to the
+# plugin entry; the old path is unknown and would abort bootstrap under set -e.
+openclaw config set plugins.entries.skill-workshop.config.autonomous.mode off
 
 # ── Model allowlist ───────────────────────────────────────────────────────────
 # Set agents.defaults.models to restrict which models can be used and provide

@@ -23,7 +23,7 @@ COMMANDS_JSON=$(cat <<'JSON'
     "echo '=== health (heartbeat must say disabled) ==='",
     "openclaw health 2>&1 | grep -iE 'heartbeat|slack|delivery queue' || true",
     "echo '=== cost features (dreaming enabled=false, workshop mode=off) ==='",
-    "jq -c '{dreaming: .plugins.entries[\"memory-core\"].config.dreaming, workshop: .skills.workshop}' /root/.openclaw/openclaw.json || true",
+    "jq -c '{dreaming: .plugins.entries[\"memory-core\"].config.dreaming, workshop: .plugins.entries[\"skill-workshop\"].config.autonomous}' /root/.openclaw/openclaw.json || true",
     "echo '=== enabled automations ==='",
     "openclaw automations list 2>&1 || true",
     "echo '=== known-good ==='",

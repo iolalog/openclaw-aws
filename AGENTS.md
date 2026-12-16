@@ -35,10 +35,10 @@ Repo:
 - Don't add an S3 backend block until explicitly asked (`docs/terraform-state.md`).
 
 OpenClaw (details in `docs/openclaw-operations.md` / `docs/openclaw-costs.md`):
-- Upgrade only via `/usr/local/bin/openclaw-upgrade`, never `npm install -g openclaw` or `openclaw update`. Node must be ≥24.16 or npm silently installs an old release.
+- Upgrade only via `/usr/local/bin/openclaw-upgrade`, never `npm install -g openclaw`, `openclaw update` or Slack `/update`. Node must be ≥24.16 or npm silently installs an old release.
 - Ad-hoc `openclaw` CLI over SSM needs `export HOME=/root`; `doctor --fix` needs `OPENCLAW_SERVICE_REPAIR_POLICY=external` and no `--non-interactive`/`--yes`. Reset `/var/lib/openclaw/fail-count` to 0 before manual recovery.
 - Check config with `openclaw config validate`, not `config schema` (which passes on an invalid config).
-- After every upgrade, verify these stay off: the `heartbeat-main` automation (`openclaw health` → `Heartbeat interval: disabled`; enabled = 30-min Sonnet turns, ~$60/day), memory-core `dreaming`, `skills.workshop.autonomous.mode=off`.
+- After every upgrade, verify these stay off: the `heartbeat-main` automation (`openclaw health` → `Heartbeat interval: disabled`; enabled = 30-min Sonnet turns, ~$60/day), memory-core `dreaming`, skill-workshop `autonomous.mode=off` (`plugins.entries.skill-workshop.config.autonomous.mode` since 2026.12.13).
 - Reject `agentTurn` cron jobs or scripts that call an LLM when a shell check would do.
 - `/etc/cron.d/` lines must be single-line (no `\`). OpenClaw jobs live in root's crontab; `/etc/cron.d/openclaw` is system jobs only.
 

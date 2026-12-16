@@ -65,9 +65,20 @@ Both arrived default-on with OpenClaw 2.0 ("the largest update"), auto-creating 
 | Feature | Cost | Status |
 |---|---|---|
 | `plugins.entries.memory-core.config.dreaming` — "Grounded Dreaming", daily 3am model-backed memory consolidation cron job (`memory-core:memory-dreaming-promotion`) | Unmeasured, 1x/day | **Disabled** in config (2026-09-12) |
-| `skills.workshop.autonomous.mode` — weekly `agentTurn` cron job (`skill-collection-review:<agent>`) with `exec`/`write`/`edit` tool access against the workspace, unsupervised | Unmeasured, 1x/week; unattended write/exec is also a safety concern | **Disabled** in config (2026-09-12): `autonomous.mode=off`. (`approvalPolicy=pending` was also set until 2026.11.x removed the key with Skill Workshop proposals.) |
+| `plugins.entries.skill-workshop.config.autonomous.mode` (was `skills.workshop.autonomous.mode` before 2026.12.13) — weekly `agentTurn` cron job (`skill-collection-review:<agent>`) with `exec`/`write`/`edit` tool access against the workspace, unsupervised | Unmeasured, 1x/week; unattended write/exec is also a safety concern | **Disabled** in config (2026-09-12): `autonomous.mode=off`. (`approvalPolicy=pending` was also set until 2026.11.x removed the key with Skill Workshop proposals.) |
 
 `openclaw automations disable` refuses to touch either job (`system-owned monitor jobs cannot be edited by cron clients`); they must be turned off via `openclaw config set`, which is why bootstrap sets them at install time (see `infra/scripts/bootstrap.sh.tpl`). After any major-version upgrade, re-check both keys survived migration, the same way the heartbeat key is re-checked.
+
+---
+
+### Not yet evaluated (new in 2026.12.13)
+
+Keys that might cause background inference. Both are unset on the instance, and nothing matching appeared in the gateway logs on 2026-12-16:
+
+- `agents.defaults.promptCacheKeepWarm` (boolean). The name suggests periodic requests to keep the prompt cache warm.
+- `agents.defaults.systemAgent`. Its description mentions "ambient OpenClaw system-agent and Custodian inference".
+
+Check the Anthropic usage dashboard for new periodic entries, and set these explicitly if they turn out to be on by default.
 
 ---
 
