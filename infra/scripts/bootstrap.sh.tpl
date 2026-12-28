@@ -241,8 +241,9 @@ openclaw config set memory.search.provider none
 #
 # "Grounded Dreaming" — memory-core plugin creates a daily 3am cron job
 # (declaration: memory-core:memory-dreaming-promotion) that runs a model-backed
-# memory consolidation pass. Off by default upstream would be nice; it isn't.
-openclaw config set plugins.entries.memory-core.config.dreaming.enabled false
+# memory consolidation pass. Retired in 2026.12.22: doctor removes the
+# dreaming config and state, and the path is now unknown, so setting it would
+# abort bootstrap under set -e. Nothing to disable any more.
 #
 # Skill Workshop autonomous self-learning — creates a weekly cron job
 # (declaration: skill-collection-review:<agent>) that runs a full `agentTurn`
